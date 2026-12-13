@@ -296,7 +296,7 @@ footer .marca{color:#fff;font-size:22px}
           <li>Si te pregunta «¿Quieres permitir cambios?», pulsa <b>Sí</b> y sigue el instalador.</li>
         </ol>
         <details><summary>Quiero comprobar que el archivo es el original</summary>
-          <p style="margin-top:10px">Abre PowerShell en la carpeta Descargas y escribe <code>Get-FileHash .\Drox-Setup-0.5.0.exe</code>. El resultado debe ser igual a la huella <b>SHA-256</b> de esta página. Si es distinto, no lo abras y bórralo. También puedes subirlo a virustotal.com para que lo revisen decenas de antivirus.</p>
+          <p style="margin-top:10px">Abre PowerShell en la carpeta Descargas y escribe <code>Get-FileHash .\Drox-Setup-0.6.0.exe</code>. El resultado debe ser igual a la huella <b>SHA-256</b> de esta página. Si es distinto, no lo abras y bórralo. También puedes subirlo a virustotal.com para que lo revisen decenas de antivirus.</p>
         </details>
       </div>
     </div>
@@ -457,7 +457,7 @@ footer .marca{color:#fff;font-size:22px}
 <footer>
   <div class="wrap">
     <a class="marca" href="#arriba"><img src="assets/logo-192.png" alt="" width="32" height="32">Drox</a>
-    <nav aria-label="Pie"><a href="#descargas">Descargar</a><a href="#ayuda">Ayuda</a><a href="#contacto">Contacto</a><a href="licencias.html">Licencias</a></nav>
+    <nav aria-label="Pie"><a href="#descargas">Descargar</a><a href="#ayuda">Ayuda</a><a href="#contacto">Contacto</a><a href="licencias.html">Licencias</a><a href="https://github.com/SamuelRondon/drox-codigo" target="_blank" rel="noopener">Código en GitHub</a></nav>
     <p class="apoyo" id="apoyo" hidden>Drox es gratis. Si te sirve, <a href="#" target="_blank" rel="noopener">puedes apoyar su desarrollo</a>.</p>
     <p style="margin:0;width:100%">© 2026 Drox · El lugar donde quieres leer.</p>
   </div>
@@ -468,11 +468,11 @@ footer .marca{color:#fff;font-size:22px}
 /* ===== Configuración: lo único que hay que tocar al publicar una versión ===== */
 const DROX = {
   win: {
-    version: "0.5.0",
-    archivo: "Drox-Setup-0.5.0.exe",
+    version: "0.6.0",
+    archivo: "Drox-Setup-0.6.0.exe",
     tamano: "243 MB",
-    sha256: "ff14e8f7fe6935c625fd9283804b92d45a8c88f86e1a579b49e732cf0ad7e593",
-    url: "https://github.com/SamuelRondon/drox/releases/download/v0.5.0/Drox-Setup-0.5.0.exe",
+    sha256: "dab7da9ef8e92aa22fa1d46805ec9ce9b1b1431d5f76f14118a64a943c09b061",
+    url: "https://github.com/SamuelRondon/drox/releases/download/v0.6.0/Drox-Setup-0.6.0.exe",
     publicado: true,           // true = instalador ya subido a esa dirección
   },
   apk: {
