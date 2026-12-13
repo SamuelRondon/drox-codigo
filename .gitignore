@@ -1,0 +1,8 @@
+node_modules/
+dist/
+release/
+www/
+build/
+*.jks
+*.keystore
+local.properties

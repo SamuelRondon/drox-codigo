@@ -1,0 +1,4 @@
+tests/out/
+tests/profiles/
+fixtures/corpus/
+tests/package-build.log

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://samuelrondon.github.io/drox-web/sitemap.xml

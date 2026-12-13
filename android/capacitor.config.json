@@ -1,0 +1,1 @@
+{ "appId": "com.androx.drox", "appName": "Drox", "webDir": "www", "android": { "allowMixedContent": false }, "server": { "androidScheme": "https" } }

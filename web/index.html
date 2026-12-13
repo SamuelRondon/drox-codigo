@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Descargar Drox — lector de libros gratis</title>
+<meta name="description" content="Drox es un lector de libros EPUB gratis para Windows y el navegador del celular. Sin cuentas, funciona sin internet y lee en voz alta.">
+<meta name="theme-color" content="#FBF7F0">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<meta property="og:title" content="Drox — El lugar donde quieres leer">
+<meta property="og:description" content="Lector de libros EPUB gratis. Sin cuentas, sin internet y con lectura en voz alta.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://samuelrondon.github.io/drox-web/">
+<meta property="og:image" content="https://samuelrondon.github.io/drox-web/assets/compartir.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="assets/fonts/lora-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="assets/movil-inicio.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/movil-lector.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/movil-biblioteca.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/movil-ajustes-lectura.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/escritorio-lector.webp" fetchpriority="high">
+<style>
+@font-face{font-family:"Lora";font-weight:500;font-display:swap;src:url(assets/fonts/lora-500.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-weight:400;font-display:swap;src:url(assets/fonts/inter-400.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-weight:600;font-display:swap;src:url(assets/fonts/inter-600.woff2) format("woff2")}
+
+/* ===== Paleta propia de Drox: tinta, papel, bosque, miel y arcilla ===== */
+:root{
+  --papel:#FBF7F0; --crema:#F3ECDF; --linea:#E4DACA;
+  --tinta:#1C1F26; --texto:#34362F; --niebla:#6E6C63;
+  --bosque:#24543F; --bosque-2:#1B4232; --noche:#132219;
+  --miel:#F2B640; --miel-2:#FFE3A3; --arcilla:#C5603C;
+  --sobre-oscuro:#F3ECDF; --sobre-oscuro-2:#BFCDBF;
+  --serif:"Lora",Georgia,"Times New Roman",serif;
+  --ui:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --ancho:1160px; --r:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--papel);color:var(--texto);font:400 16px/1.6 var(--ui);-webkit-font-smoothing:antialiased}
+img{max-width:100%;height:auto;display:block}
+[hidden]{display:none!important}
+a{color:var(--bosque)}
+h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--tinta);letter-spacing:-.01em;line-height:1.12;margin:0}
+.wrap{max-width:var(--ancho);margin:0 auto;padding:0 24px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+:focus-visible{outline:3px solid var(--miel);outline-offset:3px;border-radius:6px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+
+/* ===== Cabecera ===== */
+.top{position:sticky;top:0;z-index:20;background:rgba(251,247,240,.92);backdrop-filter:blur(10px);border-bottom:1px solid transparent;transition:border-color .2s}
+.top.scrolled{border-color:var(--linea)}
+.top .wrap{display:flex;align-items:center;gap:20px;height:68px}
+.marca{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--tinta);font:500 26px var(--serif)}
+.marca img{width:38px;height:38px}
+.menu{display:flex;gap:6px;margin-left:auto}
+.menu a{color:var(--texto);text-decoration:none;font-weight:600;font-size:15px;padding:8px 12px;border-radius:999px}
+.menu a:hover{background:var(--crema)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:999px;padding:14px 24px;font:600 16px var(--ui);text-decoration:none;cursor:pointer;transition:transform .15s, box-shadow .15s, background .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn svg{width:20px;height:20px;flex:none}
+.btn-primario{background:var(--bosque);color:#fff;box-shadow:0 6px 18px rgba(36,84,63,.28)}
+.btn-primario:hover{background:var(--bosque-2)}
+.btn-secundario{background:transparent;color:var(--tinta);box-shadow:inset 0 0 0 2px var(--tinta)}
+.btn-miel{background:var(--miel);color:var(--tinta)}
+.btn[aria-disabled=true]{opacity:.55;cursor:not-allowed;transform:none;box-shadow:none}
+.top .btn{padding:10px 18px;font-size:15px}
+.hamb{display:none;margin-left:auto;background:none;border:0;padding:8px;cursor:pointer}
+.hamb svg{width:28px;height:28px}
+
+/* ===== Portada ===== */
+.hero{padding:56px 0 40px;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+.etiqueta{display:inline-flex;align-items:center;gap:8px;background:var(--crema);border:1px solid var(--linea);border-radius:999px;padding:6px 14px;font-size:13.5px;font-weight:600;color:var(--bosque)}
+.etiqueta i{width:8px;height:8px;border-radius:50%;background:var(--miel);box-shadow:0 0 0 3px var(--miel-2)}
+.hero h1{font-size:clamp(40px,6vw,68px);margin:18px 0 18px}
+.hero h1 em{font-style:normal;background:linear-gradient(transparent 62%,var(--miel-2) 62%);padding:0 .08em}
+.hero p.lead{font-size:19px;max-width:520px;margin:0 0 28px;color:var(--texto)}
+.acciones{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.nota{margin-top:14px;font-size:13.5px;color:var(--niebla)}
+.nota a{color:inherit}
+.telefonos{position:relative;height:560px}
+.tel{position:absolute;width:250px;border-radius:38px;padding:10px;background:#111;box-shadow:0 30px 60px rgba(28,31,38,.25),0 0 0 2px #2b2b2b inset}
+.tel img{border-radius:29px;width:100%}
+.tel.a{left:6%;top:30px;transform:rotate(-5deg)}
+.tel.b{right:4%;top:0;transform:rotate(4deg)}
+.burbuja{position:absolute;left:0;bottom:46px;background:#fff;border:1px solid var(--linea);border-radius:16px;padding:12px 16px;box-shadow:0 12px 30px rgba(28,31,38,.12);font-size:14px;display:flex;gap:10px;align-items:center}
+.burbuja b{display:block;color:var(--tinta)}
+.burbuja .ic{width:36px;height:36px;border-radius:10px;background:var(--miel);display:grid;place-items:center}
+
+/* ===== Banda de descargas ===== */
+.canto{display:block;width:100%;height:56px}
+.banda{background:var(--noche);color:var(--sobre-oscuro);padding:36px 0 56px}
+.banda h2{color:#fff;font-size:clamp(30px,4vw,44px)}
+.banda .intro{color:var(--sobre-oscuro-2);max-width:640px;margin:12px 0 28px}
+.pestanas{display:flex;flex-wrap:wrap;gap:8px;border-bottom:1px solid rgba(243,236,223,.18);padding-bottom:16px}
+.pestanas button{display:inline-flex;align-items:center;gap:8px;background:transparent;border:0;color:var(--sobre-oscuro);font:600 16px var(--ui);padding:10px 16px;border-radius:999px;cursor:pointer}
+.pestanas button svg{width:18px;height:18px}
+.pestanas button:hover{background:rgba(243,236,223,.08)}
+.pestanas button[aria-selected=true]{background:var(--sobre-oscuro);color:var(--noche)}
+.pestanas .pronto{font-size:11px;font-weight:600;padding:2px 7px;border-radius:999px;background:var(--arcilla);color:#fff}
+.panel{display:grid;grid-template-columns:1.15fr .85fr;gap:36px;padding-top:28px}
+.panel[hidden]{display:none}
+.pasos{margin:0;padding:0;list-style:none;counter-reset:p}
+.pasos li{counter-increment:p;position:relative;padding:0 0 18px 48px;color:var(--sobre-oscuro)}
+.pasos li::before{content:counter(p);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;background:rgba(242,182,64,.16);color:var(--miel);display:grid;place-items:center;font-weight:600}
+.pasos b{color:#fff}
+.pasos code{background:rgba(243,236,223,.1);padding:1px 6px;border-radius:6px;font-size:14px}
+.ficha{background:rgba(243,236,223,.06);border:1px solid rgba(243,236,223,.14);border-radius:var(--r);padding:22px}
+.ficha h3{color:#fff;font-size:22px;margin-bottom:6px}
+.ficha dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:16px 0;font-size:14px}
+.ficha dt{color:var(--sobre-oscuro-2)}
+.ficha dd{margin:0;color:#fff;word-break:break-all}
+.ficha .btn{width:100%}
+.previo{grid-column:1/-1;margin-top:6px;border:1px solid rgba(255,227,163,.35);background:rgba(255,227,163,.07);border-radius:var(--r);padding:18px 22px;color:var(--sobre-oscuro)}
+.previo h3{margin:0 0 6px;font-size:18px}
+.previo p{margin:0 0 10px;color:var(--sobre-oscuro-2);font-size:15px}
+.previo ol{margin:0;padding-left:20px;color:var(--sobre-oscuro);font-size:15px;line-height:1.6}
+.previo details{margin-top:12px}.previo summary{cursor:pointer;color:var(--miel);font-weight:600}
+.previo code{background:rgba(0,0,0,.25);padding:2px 6px;border-radius:6px;font-size:13px;word-break:break-all}
+.anuncio{max-width:760px;margin:40px auto 0;padding:0 20px;text-align:center}
+.anuncio .hueco{min-height:90px;border:1px dashed var(--linea);border-radius:14px;display:grid;place-items:center;color:var(--niebla);font-size:13px}
+.apoyo{margin:0;width:100%;font-size:14px;color:var(--sobre-oscuro-2)}.apoyo a{color:var(--miel)}
+.aviso{margin-top:14px;font-size:13.5px;color:var(--sobre-oscuro-2);display:flex;gap:10px}
+.aviso svg{flex:none;width:18px;height:18px;margin-top:2px;color:var(--miel)}
+.copiar{background:none;border:1px solid rgba(243,236,223,.3);color:var(--sobre-oscuro);border-radius:8px;font:600 12px var(--ui);padding:3px 8px;margin-left:6px;cursor:pointer}
+
+/* ===== Galería y ventajas ===== */
+.seccion{padding:84px 0}
+.seccion > .wrap > h2{font-size:clamp(30px,4vw,44px);text-align:center}
+.seccion .sub{text-align:center;color:var(--niebla);max-width:620px;margin:12px auto 44px}
+.galeria{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;align-items:start}
+.galeria figure{margin:0}
+.galeria .tel{position:static;width:auto;transform:none;border-radius:30px;padding:8px}
+.galeria .tel img{border-radius:23px}
+.galeria figcaption{text-align:center;font-size:14px;color:var(--niebla);margin-top:12px}
+.portatil{margin:54px auto 0;max-width:900px}
+.portatil .pantalla{background:#111;border-radius:16px 16px 4px 4px;padding:12px}
+.portatil .pantalla img{border-radius:6px}
+.portatil .base{height:16px;background:linear-gradient(#d8d0c2,#bfb6a7);border-radius:0 0 18px 18px;margin:0 -40px}
+.portatil figcaption{text-align:center;font-size:14px;color:var(--niebla);margin-top:14px}
+.ventajas{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.ventaja{background:#fff;border:1px solid var(--linea);border-radius:var(--r);padding:24px}
+.ventaja .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;margin-bottom:14px}
+.ventaja .ic svg{width:24px;height:24px}
+.ventaja h3{font-size:21px;margin-bottom:6px}
+.ventaja p{margin:0;font-size:15px;color:var(--niebla)}
+.c-bosque{background:#E1EDE5;color:var(--bosque)}.c-miel{background:var(--miel-2);color:#8A5A00}.c-arcilla{background:#F6DFD5;color:var(--arcilla)}
+
+/* ===== Preguntas ===== */
+.fondo-crema{background:var(--crema)}
+.faq{max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.faq details{background:#fff;border:1px solid var(--linea);border-radius:var(--r);padding:0 22px;transition:box-shadow .15s}
+.faq details[open]{box-shadow:0 10px 26px rgba(28,31,38,.07)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 0;font:500 19px var(--serif);color:var(--tinta)}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";flex:none;width:28px;height:28px;border-radius:50%;background:var(--crema) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2324543F' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M12 6v12M6 12h12'/%3E%3C/svg%3E") center/16px no-repeat;transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details > div{padding:0 0 20px;color:var(--texto)}
+.faq details > div p{margin:0 0 10px}
+
+/* ===== Contacto ===== */
+.contacto{display:grid;grid-template-columns:.9fr 1.1fr;gap:40px;align-items:start}
+.contacto h2{font-size:clamp(30px,4vw,42px);margin-bottom:12px}
+.contacto .lista{margin:22px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px}
+.contacto .lista li{display:flex;gap:12px;align-items:flex-start}
+.contacto .lista svg{flex:none;width:22px;height:22px;color:var(--bosque);margin-top:2px}
+form.tarjeta{background:#fff;border:1px solid var(--linea);border-radius:20px;padding:26px;display:grid;gap:14px}
+label{font-weight:600;font-size:14px;color:var(--tinta);display:grid;gap:6px}
+input,select,textarea{font:400 16px var(--ui);color:var(--tinta);background:var(--papel);border:1px solid var(--linea);border-radius:10px;padding:12px 14px;width:100%}
+textarea{min-height:130px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--bosque);outline-offset:0;border-color:transparent}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.legal{font-size:12.5px;color:var(--niebla);margin:0}
+.estado{font-size:14px;margin:0;padding:10px 14px;border-radius:10px;background:var(--crema)}
+
+/* ===== Pie ===== */
+footer{background:var(--tinta);color:#C9C6BC;padding:48px 0 36px;font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:24px;justify-content:space-between;align-items:center}
+footer a{color:#fff;text-decoration:none;margin-right:18px}
+footer a:hover{text-decoration:underline}
+footer .marca{color:#fff;font-size:22px}
+
+/* ===== Pantallas pequeñas ===== */
+@media (max-width:920px){
+  .hero .wrap,.panel,.contacto{grid-template-columns:1fr}
+  .telefonos{height:470px;max-width:460px;margin:0 auto;width:100%}
+  .tel{width:210px}
+  .galeria{grid-template-columns:repeat(2,1fr)}
+  .ventajas{grid-template-columns:1fr 1fr}
+}
+@media (max-width:760px){
+  .menu{display:none;position:absolute;left:0;right:0;top:68px;flex-direction:column;background:var(--papel);padding:10px 16px 18px;border-bottom:1px solid var(--linea)}
+  .menu.abierto{display:flex}
+  .hamb{display:block}
+  .top .btn{display:none}
+  .wrap{padding:0 18px}
+  .hero{padding-top:36px}
+  .hero p.lead{font-size:17px}
+  .acciones .btn{width:100%}
+  .ventajas{grid-template-columns:1fr}
+  .dos{grid-template-columns:1fr}
+  .seccion{padding:60px 0}
+  .tel.a{left:0}.tel.b{right:0}
+  .burbuja{left:50%;transform:translateX(-50%);bottom:8px;white-space:nowrap}
+  .portatil .base{margin:0 -14px}
+  .pestanas{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
+  .pestanas button{flex:none}
+}
+</style>
+</head>
+<body>
+<a class="sr" href="#descargas">Saltar a las descargas</a>
+
+<header class="top" id="arriba">
+  <div class="wrap">
+    <a class="marca" href="#arriba"><img src="assets/logo-192.png" alt="" width="38" height="38">Drox</a>
+    <nav class="menu" id="menu" aria-label="Principal">
+      <a href="#descargas">Descargar</a>
+      <a href="#capturas">Así se ve</a>
+      <a href="#ayuda">Ayuda</a>
+      <a href="#contacto">Contacto</a>
+    </nav>
+    <a class="btn btn-primario" href="#descargas">Descargar gratis</a>
+    <button class="hamb" id="hamb" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <span class="etiqueta"><i></i>Gratis · sin cuentas · funciona sin internet</span>
+      <h1>Descarga <em>Drox</em>, el lugar donde quieres leer</h1>
+      <p class="lead">Un lector de libros EPUB tranquilo y bonito. Tus libros se quedan en tu equipo, retomas donde lo dejaste y, si quieres, te los lee en voz alta.</p>
+      <div class="acciones">
+        <a class="btn btn-primario" id="ctaPrincipal" href="#descargas">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Ver descargas</span>
+        </a>
+        <a class="btn btn-secundario" id="ctaWeb" href="#" target="_blank" rel="noopener">Abrir en el navegador</a>
+      </div>
+      <p class="nota" id="notaPrincipal">Elige tu sistema en la sección de descargas.</p>
+    </div>
+    <div class="telefonos" aria-hidden="true">
+      <div class="tel a"><img src="assets/movil-inicio.webp" alt="" width="620" height="1370" decoding="async" style="background:url(data:image/webp;base64,UklGRjACAABXRUJQVlA4ICQCAAAwCwCdASogAEcAPsFUokqnpSMhsBZrMPAYCUAYnzHxMxvK/2nHc9iznUG/vPpFhK895bhiW4Ao3HYaCNB2YM4Jcz/G/RokIXLLDThucbxurbylpWW8shLYAwXnMLqvX1q/UAD++k2kdDF1VzKJzzequXBecqPnfAygTf+dVLG5Pt/WGcLfEsl+2MhXffOCc3XTFzDnwkSG/Rt1fpGsq1jhOnOjzegejSKx2PVpbWbS4oUb/UCj6Ow2+Pd/b+FnelEzOlGLhKPoQpSql+LohwjmIdjusTx2mgzK3AoZaKuxz3X4D9X7MMWMwEGeuNhkHi3BkblsWEfTI2H6Ghi9ar8t3rC6Puvlx5/eW+mxQiZbWKvIP9mhSdgIj0avBpqKxxdtdUAjCNQNvr73qXMy9NASftm112venNJN/Uyfyxzk7VlkNmEf63tfFR/xL5/h4r7junXx+72W9tx0SMt+GxVZG16GKn9jW2i4l2rLX2sqBWZo2xN75NetoyeNjfa6T4WB3FKlVBzujr/scqhd6cB9mJhdQYb7wmIBHYdScIeqAj9vNmV2UF1uc3iHFGG96P0rgcJJ5K5BXujdE0Fsp9xIAlTPpek5z6jD6AtobgFRriW8krt+xqVUfiK2PSR4dDF1puNPITfac+d7tvU72CExT5jV0FfA0GcqfXR9X3NOIwlR76CgQUsP+3qeNhaB3aBwxuqn7mZVgonC59uKIM50yAAAAA==) center/cover #F7F4EE"></div>
+      <div class="tel b"><img src="assets/movil-lector.webp" alt="" width="620" height="1370" decoding="async" style="background:url(data:image/webp;base64,UklGRlQBAABXRUJQVlA4IEgBAAAQCQCdASogAEcAPsFUpEunpKOhrNQMAPAYCWkAD/Y6/tmMwGIrKb+5bFU1m9qLlJt7BqiS/R6ramdFSopKWZCO6sglk5+KPktHLRjodxObVAAA/vUWgBVltSlrub89Ag7vEM3oLIHDWIPU8b32C8+8uwVE7QJRIBz+qHmn2ToqY2yhAoWx+4yKIxFf0/yZBxWlDu09GTRtwUOToZIMRR/Ht45ejSyP9Fvdr3rJaZxU7Id4A6wUtlGih5Y+EKPJKG5zBkFEMkkB+G27/B7FvI7zhNhyMduamsLC0gYgG1hHWkP6jNgCucqjpLeBZ79AT/8PErg5MRJGeTHi/plCeDmzd2+uua4sr1BvBBSebfGlwXETgF7u20WofJMV146zcS2RFzGIiOUFLwIQ2JGWc3kK1HBJ1v7IuUNrfT5SYN0Ax/crbPbAAAAA) center/cover #F7F4EE"></div>
+      <div class="burbuja"><span class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#1C1F26" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 010 7"/></svg></span><span><b>Te lo lee en voz alta</b>Español e inglés</span></div>
+    </div>
+  </div>
+</section>
+
+<svg class="canto" viewBox="0 0 1440 56" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M0 56V40C240 14 520 6 760 18s520 26 680 10v28z" fill="#24543F" opacity=".35"/>
+  <path d="M0 56V46C260 22 540 16 780 26s500 22 660 8v22z" fill="#1B4232" opacity=".6"/>
+  <path d="M0 56V52C280 30 560 26 800 34s480 16 640 6v16z" fill="#132219"/>
+</svg>
+<section class="banda" id="descargas">
+  <div class="wrap">
+    <h2>Descargas</h2>
+    <p class="intro">Drox es gratis. Elige dónde vas a leer: en la computadora con el programa, o en el celular con la app del navegador.</p>
+    <div class="pestanas" role="tablist" aria-label="Sistemas">
+      <button role="tab" id="t-windows" aria-controls="p-windows" aria-selected="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5l7.5-1v7H3zM11.5 4.3L21 3v8.5h-9.5zM3 12.5h7.5v7L3 18.5zM11.5 12.5H21V21l-9.5-1.3z"/></svg>Windows</button>
+      <button role="tab" id="t-android" aria-controls="p-android" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 9h10v8a1.5 1.5 0 01-1.5 1.5H15V21h-2v-2.5h-2V21H9v-2.5h-.5A1.5 1.5 0 017 17V9zm-2.5 0A1.2 1.2 0 016 10.2v4.6a1.2 1.2 0 01-2.4 0v-4.6A1.2 1.2 0 014.5 9zm15 0a1.2 1.2 0 011.2 1.2v4.6a1.2 1.2 0 01-2.4 0v-4.6A1.2 1.2 0 0119.5 9zM8.2 4.2l-1-1.6.6-.4 1 1.6A6 6 0 0112 3a6 6 0 013.2.8l1-1.6.6.4-1 1.6A5 5 0 0117 8H7a5 5 0 011.2-3.8zM10 5.5a.6.6 0 100 1.2.6.6 0 000-1.2zm4 0a.6.6 0 100 1.2.6.6 0 000-1.2z"/></svg>Android</button>
+      <button role="tab" id="t-web" aria-controls="p-web" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.8 2.5 15.2 0 18M12 3c-2.5 2.8-2.5 15.2 0 18"/></svg>Navegador</button>
+      <button role="tab" id="t-mac" aria-controls="p-mac" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.6c0-2.3 1.9-3.4 2-3.5a4.3 4.3 0 00-3.4-1.8c-1.4-.2-2.8.9-3.5.9s-1.8-.8-3-.8a4.5 4.5 0 00-3.8 2.3c-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3s1.6-.7 3-.7 1.8.7 3 .7 2-1.1 2.8-2.3a9.7 9.7 0 001.3-2.6 4 4 0 01-2.5-3.6zM14.2 5.8A3.9 3.9 0 0015.1 3a4 4 0 00-2.6 1.4 3.7 3.7 0 00-.9 2.7 3.3 3.3 0 002.6-1.3z"/></svg>iPhone y Mac</button>
+    </div>
+
+    <div class="panel" role="tabpanel" id="p-windows" aria-labelledby="t-windows">
+      <ol class="pasos">
+        <li>Pulsa <b>Descargar para Windows</b>. Se baja el archivo <code data-f="win.archivo"></code>.</li>
+        <li>Ábrelo desde la carpeta <b>Descargas</b>. Si Windows muestra «Windows protegió tu PC», pulsa <b>Más información</b> y luego <b>Ejecutar de todas formas</b> (te contamos por qué en <a href="#p-smartscreen" style="color:var(--miel)">Ayuda</a>).</li>
+        <li>Sigue el instalador. Al terminar se crea el acceso <b>Drox</b> en el escritorio y en el menú Inicio.</li>
+        <li>Abre Drox, pulsa <b>Importar publicación</b> y elige tus EPUB. ¡Listo para leer!</li>
+      </ol>
+      <div class="ficha">
+        <h3>Drox para Windows</h3>
+        <dl>
+          <dt>Versión</dt><dd data-f="win.version"></dd>
+          <dt>Tamaño</dt><dd data-f="win.tamano"></dd>
+          <dt>Sistema</dt><dd>Windows 10 y 11 de 64 bits</dd>
+          <dt>Incluye</dt><dd style="word-break:normal">Voz natural sin internet en español (México) e inglés</dd>
+          <dt>SHA-256</dt><dd><span data-f="win.sha256corto"></span><button class="copiar" id="copiarSha" type="button">Copiar</button></dd>
+        </dl>
+        <a class="btn btn-miel" id="btnWin" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Descargar para Windows</span></a>
+        <p class="aviso" id="avisoWin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg><span>El instalador aún no está firmado digitalmente: por eso Windows pide una confirmación la primera vez.</span></p>
+      </div>
+      <div class="previo">
+        <h3>Antes de descargar: léelo, son 30 segundos</h3>
+        <p>Drox es gratis, de código abierto y no lleva anuncios ni rastreadores. Pero el instalador <b>todavía no tiene firma digital de Windows</b> (esa firma se paga cada año). Por eso, <b>Windows te va a mostrar un aviso azul</b> al abrirlo. No significa que traiga un virus: Windows avisa con cualquier programa nuevo sin firma.</p>
+        <ol>
+          <li>Abre el archivo descargado. Si aparece <b>«Windows protegió tu PC»</b>, pulsa <b>Más información</b>.</li>
+          <li>Aparece un botón nuevo: pulsa <b>Ejecutar de todas formas</b>.</li>
+          <li>Si te pregunta «¿Quieres permitir cambios?», pulsa <b>Sí</b> y sigue el instalador.</li>
+        </ol>
+        <details><summary>Quiero comprobar que el archivo es el original</summary>
+          <p style="margin-top:10px">Abre PowerShell en la carpeta Descargas y escribe <code>Get-FileHash .\Drox-Setup-0.5.0.exe</code>. El resultado debe ser igual a la huella <b>SHA-256</b> de esta página. Si es distinto, no lo abras y bórralo. También puedes subirlo a virustotal.com para que lo revisen decenas de antivirus.</p>
+        </details>
+      </div>
+    </div>
+
+    <div class="panel" role="tabpanel" id="p-android" aria-labelledby="t-android" hidden>
+      <ol class="pasos">
+        <li>Pulsa <b>Descargar APK</b>. Se baja el archivo <code>Drox.apk</code> (1,3 MB).</li>
+        <li>Ábrelo y acepta los avisos de Android: son normales en apps que no vienen de Play Store (abajo te explicamos cada uno).</li>
+        <li>Abre Drox desde el icono de la carita y pulsa <b>Importar EPUB</b>. Tus libros se guardan en el teléfono y se leen sin internet.</li>
+        <li>¿Prefieres no instalar un APK? Usa <a data-href="web.url" href="#" style="color:var(--miel)" target="_blank" rel="noopener">la app web</a> en <b>Chrome</b>: menú <b>⋮</b> → <b>Instalar app</b>.</li>
+      </ol>
+      <div class="ficha">
+        <h3>Drox en Android</h3>
+        <dl>
+          <dt>Versión</dt><dd style="word-break:normal">1.4</dd>
+          <dt>Tamaño</dt><dd>1,3 MB</dd>
+          <dt>SHA-256</dt><dd>53e48f6f2c63d615…</dd>
+          <dt>Requiere</dt><dd style="word-break:normal">Android 8 o más nuevo</dd>
+        </dl>
+        <a class="btn btn-miel" id="btnApk" href="#"><span>Descargar APK</span></a>
+        <a class="btn btn-secundario" data-href="web.url" href="#" target="_blank" rel="noopener" style="margin-top:10px;box-shadow:inset 0 0 0 2px var(--sobre-oscuro);color:var(--sobre-oscuro)"><span>Usar la app web</span></a>
+        <p class="aviso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg><span>El APK no se actualiza solo: cuando haya una versión nueva, vuelve aquí e instálala encima (no pierdes tus libros).</span></p>
+      </div>
+      <div class="previo">
+        <h3>Instalar el APK: los avisos que vas a ver</h3>
+        <p>El APK es el instalador de Android que se baja directo de esta página, sin pasar por Google Play. Es igual de seguro si lo bajas de aquí, pero Android te pedirá un permiso una sola vez:</p>
+        <ol>
+          <li>Descarga el archivo <b>.apk</b>. Chrome puede decir «este tipo de archivo puede dañar tu dispositivo»: es el aviso estándar para cualquier APK. Pulsa <b>Descargar de todos modos</b>.</li>
+          <li>Ábrelo desde la notificación o desde <b>Archivos → Descargas</b>.</li>
+          <li>Si Android dice «Por seguridad, no puedes instalar apps de esta fuente», pulsa <b>Ajustes</b> y activa <b>Permitir de esta fuente</b> para Chrome (o tu navegador). Vuelve atrás y pulsa <b>Instalar</b>.</li>
+          <li>Si aparece «Play Protect», pulsa <b>Más detalles → Instalar de todos modos</b>. Aparece porque la app no está en Play Store.</li>
+          <li>Al terminar, desactiva ese permiso del navegador si quieres.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="panel" role="tabpanel" id="p-web" aria-labelledby="t-web" hidden>
+      <ol class="pasos">
+        <li>Abre <a data-href="web.url" href="#" style="color:var(--miel)" target="_blank" rel="noopener">Drox en el navegador</a> desde cualquier dispositivo.</li>
+        <li>Importa tus EPUB: se guardan <b>solo en ese navegador</b>, nada se sube a internet.</li>
+        <li>Para no perder tu avance si cambias de teléfono, usa <b>Ajustes → Guardar copia</b>.</li>
+      </ol>
+      <div class="ficha">
+        <h3>Drox web</h3>
+        <dl>
+          <dt>Funciona en</dt><dd style="word-break:normal">Chrome, Edge y Firefox recientes. iPhone y Mac (Safari): sí, con «Añadir a pantalla de inicio»</dd>
+          <dt>Precio</dt><dd>Gratis</dd>
+        </dl>
+        <a class="btn btn-miel" data-href="web.url" href="#" target="_blank" rel="noopener"><span>Abrir Drox web</span></a>
+      </div>
+    </div>
+
+    <div class="panel" role="tabpanel" id="p-mac" aria-labelledby="t-mac" hidden>
+      <ol class="pasos">
+        <li><b>iPhone o iPad:</b> abre <a data-href="web.url" href="#" style="color:var(--miel)" target="_blank" rel="noopener">Drox web</a> en <b>Safari</b> (no en Chrome).</li>
+        <li>Toca <b>Compartir</b> (el cuadrado con la flecha) y elige <b>Añadir a pantalla de inicio</b>. Así se abre como una app y Safari no borra tus libros.</li>
+        <li><b>Mac:</b> abre Drox web en Safari y elige <b>Archivo → Añadir al Dock</b> (macOS Sonoma o más nuevo). En Chrome o Edge, usa el icono de instalar de la barra de direcciones.</li>
+        <li>Pulsa <b>Importar EPUB</b>, elige tus libros y listo. Para escuchar un libro, pulsa <b>Voz</b>.</li>
+      </ol>
+      <div class="ficha">
+        <h3>Drox en iPhone y Mac</h3>
+        <dl>
+          <dt>Hoy</dt><dd style="word-break:normal">App web instalable desde Safari</dd>
+          <dt>App nativa</dt><dd style="word-break:normal">En preparación</dd>
+          <dt>Aviso</dt><dd style="word-break:normal">Aún la estamos probando en iPhone: si algo falla, escríbenos</dd>
+        </dl>
+        <a class="btn btn-miel" data-href="web.url" href="#" target="_blank" rel="noopener" style="margin-bottom:10px"><span>Abrir Drox en Safari</span></a>
+        <a class="btn btn-secundario" style="box-shadow:inset 0 0 0 2px var(--sobre-oscuro);color:var(--sobre-oscuro)" href="#contacto" data-tema="Avísame cuando salga para Mac">Avísame de la app nativa</a>
+      </div>
+    </div>
+  </div>
+</section>
+<svg class="canto" viewBox="0 0 1440 56" preserveAspectRatio="none" aria-hidden="true" style="transform:scaleY(-1)">
+  <path d="M0 56V40C240 14 520 6 760 18s520 26 680 10v28z" fill="#24543F" opacity=".35"/>
+  <path d="M0 56V46C260 22 540 16 780 26s500 22 660 8v22z" fill="#1B4232" opacity=".6"/>
+  <path d="M0 56V52C280 30 560 26 800 34s480 16 640 6v16z" fill="#132219"/>
+</svg>
+
+<section class="seccion" id="capturas">
+  <div class="wrap">
+    <h2>Así se ve Drox</h2>
+    <p class="sub">Capturas reales de la app, con libros de muestra.</p>
+    <div class="galeria">
+      <figure><div class="tel"><img src="assets/movil-inicio.webp" alt="Pantalla de Inicio con los libros a medias" width="620" height="1370" decoding="async" style="background:url(data:image/webp;base64,UklGRjACAABXRUJQVlA4ICQCAAAwCwCdASogAEcAPsFUokqnpSMhsBZrMPAYCUAYnzHxMxvK/2nHc9iznUG/vPpFhK895bhiW4Ao3HYaCNB2YM4Jcz/G/RokIXLLDThucbxurbylpWW8shLYAwXnMLqvX1q/UAD++k2kdDF1VzKJzzequXBecqPnfAygTf+dVLG5Pt/WGcLfEsl+2MhXffOCc3XTFzDnwkSG/Rt1fpGsq1jhOnOjzegejSKx2PVpbWbS4oUb/UCj6Ow2+Pd/b+FnelEzOlGLhKPoQpSql+LohwjmIdjusTx2mgzK3AoZaKuxz3X4D9X7MMWMwEGeuNhkHi3BkblsWEfTI2H6Ghi9ar8t3rC6Puvlx5/eW+mxQiZbWKvIP9mhSdgIj0avBpqKxxdtdUAjCNQNvr73qXMy9NASftm112venNJN/Uyfyxzk7VlkNmEf63tfFR/xL5/h4r7junXx+72W9tx0SMt+GxVZG16GKn9jW2i4l2rLX2sqBWZo2xN75NetoyeNjfa6T4WB3FKlVBzujr/scqhd6cB9mJhdQYb7wmIBHYdScIeqAj9vNmV2UF1uc3iHFGG96P0rgcJJ5K5BXujdE0Fsp9xIAlTPpek5z6jD6AtobgFRriW8krt+xqVUfiK2PSR4dDF1puNPITfac+d7tvU72CExT5jV0FfA0GcqfXR9X3NOIwlR76CgQUsP+3qeNhaB3aBwxuqn7mZVgonC59uKIM50yAAAAA==) center/cover #F7F4EE"></div><figcaption>Sigue donde lo dejaste</figcaption></figure>
+      <figure><div class="tel"><img src="assets/movil-biblioteca.webp" alt="Biblioteca con portadas, buscador y filtros" width="620" height="1370" decoding="async" style="background:url(data:image/webp;base64,UklGRkgCAABXRUJQVlA4IDwCAACQCwCdASogAEcAPqlImEqmJKIhuZgMAMAVCWQArz/wGMbZ1iY/COuM6u3Ty2NNm0odV7XQ0ZFYjSszM5fSQ/jYQOtN218xjgnbi9PuuU0jxX5X3/4baKhAcJhI1ox+ca2wBet+LAD++DbXa1xC6D4j+aAHmCmtBjp0TBcnjrVrL68buoPTi0pM5LI95BdxvmI29Zd+JhTYUt8rYCn84hVg2y8F0dkIg/ZMZe/SLN61qTWAcd/zxRwnVE1umfe5oBOYZtznysJpiQnlW1b5BdakvWcwYFJiA5R9c3VfO5VUt8Sm47zlkPjooJ7pHG8ffBj1skSMyA/Dpmix6fQYtWpF9ha3bHf27mbWaCcKjV+3JMRKVVXNHfUs3ivE8imOB7KZpNLTRgM7KP3nCdYKdQtZPJsNWjdKbQDopFE2putAXWr/zTyWjxV77n/ZsojjGToVbH8964k2mmbbvDBH1Po9t5cftxRQJuzF/Dud2YVA5seyZ4N9FCPzIArz8DU59oBQGb6EYnrEzrssSOvxORIjVio/WmU3hj6W9fSpmbXNtJpTALtMIIF4rem0TutngE/Iq4uQAWGDv6hr8ItOXwDYZsR/wfmcqYPos8JFG4YJrtSDLXprMvl01Z/WYvfW0sDODkrcdjAb2bD9F1eVYRAKqeONO57IkIeFUxNbxGt5v76eLFMXoCIW9OtXcjrgCkAck/1XqPd2Muw2zSrRF3QRkIzCdQK2yhEcr4Vf12j9YT8HWH2YS6/6GAAAAA==) center/cover #F7F4EE"></div><figcaption>Tu biblioteca con portadas</figcaption></figure>
+      <figure><div class="tel"><img src="assets/movil-lector.webp" alt="Lector con página color papel" width="620" height="1370" decoding="async" style="background:url(data:image/webp;base64,UklGRlQBAABXRUJQVlA4IEgBAAAQCQCdASogAEcAPsFUpEunpKOhrNQMAPAYCWkAD/Y6/tmMwGIrKb+5bFU1m9qLlJt7BqiS/R6ramdFSopKWZCO6sglk5+KPktHLRjodxObVAAA/vUWgBVltSlrub89Ag7vEM3oLIHDWIPU8b32C8+8uwVE7QJRIBz+qHmn2ToqY2yhAoWx+4yKIxFf0/yZBxWlDu09GTRtwUOToZIMRR/Ht45ejSyP9Fvdr3rJaZxU7Id4A6wUtlGih5Y+EKPJKG5zBkFEMkkB+G27/B7FvI7zhNhyMduamsLC0gYgG1hHWkP6jNgCucqjpLeBZ79AT/8PErg5MRJGeTHi/plCeDmzd2+uua4sr1BvBBSebfGlwXETgF7u20WofJMV146zcS2RFzGIiOUFLwIQ2JGWc3kK1HBJ1v7IuUNrfT5SYN0Ax/crbPbAAAAA) center/cover #F7F4EE"></div><figcaption>Página tranquila, sin distracciones</figcaption></figure>
+      <figure><div class="tel"><img src="assets/movil-ajustes-lectura.webp" alt="Ajustes de lectura: tema, letra y voz" width="620" height="1370" decoding="async" style="background:url(data:image/webp;base64,UklGRpoBAABXRUJQVlA4II4BAABwCQCdASogAEcAPsFMn0qnpCKhsBZuYPAYCWkA0ygJrcMkEkS63/AT2qCtXCO6UWU5fGc9t7MRwJHWMWr5kMdgpLZTnbu2ASju38AI8IYpvMJMsAAA81LlkW34Fai3jvNWN/xLvSMlBlkjEHYghCE+tYAIqEy27w39HydDbXCLSQHfBJlxLRRRSK9+EBjI+IEIMh09qWd8WJFSXtFV/71kbVguD5CWV17MrpeHZhmDHfxCnbT6q1iKLGMVYIFNtGciwrIu/UD7BgTTLminyek0ngnfbZUImyHcWZW63xUAlDR+c8RLyhP2Uaz0SUAWKyO46EcgWmfFuy0Zgy85prwEeCEAezb3xqntgBcFtqItf9qPq2+JHVklMKEjPDGs2WlV65JAX5wE/NO8rqLLGG06lknDoGPE+l4BogvNo66wpfEDEu2p/Cd5UAtktVDOytjmibw01UuKWbh4ATrrK8T+VZeiJQGR1kLq1eyDr36+bPjis1Tso4Uyv/d4TFuZHkzl6EEoah+xQz7zjAAAAA==) center/cover #F7F4EE"></div><figcaption>Colores, letra y voz a tu gusto</figcaption></figure>
+    </div>
+    <figure class="portatil">
+      <div class="pantalla"><img src="assets/escritorio-lector.webp" alt="Drox para Windows mostrando un libro abierto" width="1400" height="866" decoding="async" style="background:url(data:image/webp;base64,UklGRm4AAABXRUJQVlA4IGIAAABwBACdASogABQAPrVCnUqnI6Kht/qoAOAWiWkAAIVni1SMxvnClY6A+XZgAAD+8uCR4FLPOeLBNg96st6S4aMfMjcQBZG9Xv4vxi2bg9IMz8dbRDT7sL5M7txgRWr24oAAAA==) center/cover #F7F4EE"></div>
+      <div class="base"></div>
+      <figcaption>Drox para Windows</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="seccion fondo-crema">
+  <div class="wrap">
+    <h2>Hecho para leer a gusto</h2>
+    <p class="sub">Lo justo para que lo único importante sea el libro.</p>
+    <div class="ventajas">
+      <article class="ventaja"><div class="ic c-bosque"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg></div><h3>Tus libros son tuyos</h3><p>Se guardan en tu equipo. Sin cuentas y sin subir nada a internet.</p></article>
+      <article class="ventaja"><div class="ic c-miel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg></div><h3>Te lo lee en voz alta</h3><p>En Windows, con una voz natural que funciona sin internet. En el celular, con las voces de tu teléfono.</p></article>
+      <article class="ventaja"><div class="ic c-arcilla"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 4h10v16l-5-4-5 4z"/></svg></div><h3>Retoma donde ibas</h3><p>Abres el libro y vuelves al mismo párrafo, aunque cambies el tamaño de la letra.</p></article>
+      <article class="ventaja"><div class="ic c-bosque"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 8.5a15 15 0 0120 0M5.5 12a10 10 0 0113 0M9 15.5a5 5 0 016 0"/><path d="M3 3l18 18"/></svg></div><h3>Sin conexión</h3><p>Una vez importados, tus libros se leen en el avión, en el metro o donde quieras.</p></article>
+      <article class="ventaja"><div class="ic c-miel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19L9 5l5 14M6 14h6M15 19l3-8 3 8M16 16.5h4"/></svg></div><h3>Lectura a tu medida</h3><p>Papel, sepia o noche. Letra más grande o más pequeña. Barra de progreso, solo si la quieres.</p></article>
+      <article class="ventaja"><div class="ic c-arcilla"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div><h3>Gratis</h3><p>Descárgalo y úsalo sin pagar nada.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="seccion" id="ayuda">
+  <div class="wrap">
+    <h2>Ayuda en línea</h2>
+    <p class="sub">Las dudas más comunes. Si no encuentras la tuya, <a href="#contacto">escríbenos</a>.</p>
+    <div class="faq">
+      <details><summary>¿Drox es gratis?</summary><div><p>Sí. Puedes descargarlo y usarlo sin pagar y sin crear ninguna cuenta.</p></div></details>
+      <details><summary>¿Qué libros puedo abrir?</summary><div><p>Libros en formato <b>EPUB</b> (EPUB 2 y EPUB 3). La versión de Windows también abre algunos PDF. Los libros con protección anticopia (DRM), como muchos de las tiendas, no se pueden abrir.</p></div></details>
+      <details id="p-smartscreen"><summary>¿Por qué Windows dice «Windows protegió tu PC»?</summary><div><p>Porque el instalador todavía no tiene firma digital, un certificado de pago que identifica al autor. Windows avisa con cualquier programa nuevo sin firma. Pulsa <b>Más información</b> y luego <b>Ejecutar de todas formas</b>.</p><p>Si quieres comprobar que el archivo es el original, compara su huella SHA-256 con la que aparece en la sección de descargas.</p></div></details>
+      <details><summary>¿Dónde se guardan mis libros y mi avance?</summary><div><p>Solo en tu equipo. En Windows, dentro de la carpeta de Drox. En el celular, dentro del navegador. No hay copia en internet.</p><p>En el celular, no borres los datos del navegador de ese sitio: perderías tus libros. Usa <b>Ajustes → Guardar copia</b> de vez en cuando.</p></div></details>
+      <details><summary>¿Funciona sin internet?</summary><div><p>Sí. Solo necesitas internet para descargar Drox (y, en el celular, la primera vez que abres la app).</p></div></details>
+      <details><summary>¿Cómo funciona la lectura en voz alta?</summary><div><p>Pulsa el altavoz o <b>Voz</b> mientras lees. En Windows, Drox incluye voces naturales en español (México) e inglés que funcionan sin internet. En el celular se usan las voces instaladas en tu teléfono; si suena raro, instala la voz en español desde los ajustes de «Texto a voz» de Android.</p></div></details>
+      <details><summary>¿Cómo hago una copia de mi avance para no perderlo?</summary><div><p><b>En el celular:</b> Ajustes → Copia de seguridad → «Guardar en Drive o correo» (en Android con APK, versión 1.5 o más nueva). <b>En Windows:</b> Opciones de configuración → Copia de seguridad → «Guardar copia». Para recuperarlo, importa tus libros y pulsa «Restaurar copia». El mismo archivo sirve en los dos.</p></div></details>
+      <details><summary>¿Hay versión para iPhone o Mac?</summary><div><p>Todavía no hay programa para Mac ni app de tienda para iPhone, pero la app web funciona en Safari: Compartir → Añadir a pantalla de inicio. Puedes usar <a data-href="web.url" href="#" target="_blank" rel="noopener">Drox en el navegador</a>. En iPhone aún no lo hemos probado a fondo.</p></div></details>
+      <details><summary>¿Cómo actualizo Drox?</summary><div><p>En Windows, descarga el instalador nuevo y ábrelo: se instala encima y conserva tus libros. En el celular se actualiza solo la próxima vez que abres la app con internet.</p></div></details>
+      <details><summary>¿Dónde consigo libros gratis?</summary><div><p>Hay muchas obras clásicas de dominio público que se pueden descargar legalmente en EPUB en bibliotecas digitales. Busca «libros de dominio público EPUB» y elige siempre sitios de confianza.</p></div></details>
+    </div>
+  </div>
+</section>
+
+<section class="seccion fondo-crema" id="contacto">
+  <div class="wrap contacto">
+    <div>
+      <h2>¿Te pasa algo? Escríbenos</h2>
+      <p>Cuéntanos qué ocurre y te respondemos por correo lo antes posible.</p>
+      <ul class="lista">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z"/></svg><span>Indica tu sistema (Windows, Android…) y la versión de Drox.</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18"/></svg><span>Si puedes, adjunta una captura de pantalla en el correo.</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg><span>Nunca te pediremos contraseñas ni datos de pago.</span></li>
+      </ul>
+    </div>
+    <form class="tarjeta" id="formContacto" novalidate>
+      <div class="dos">
+        <label>Tu nombre<input name="nombre" autocomplete="name" maxlength="80"></label>
+        <label>Sistema<select name="sistema"><option>Windows</option><option>Android (celular)</option><option>Navegador</option><option>Otro</option></select></label>
+      </div>
+      <label>Tema<select name="tema" id="tema"><option>Tengo un problema</option><option>Una idea o sugerencia</option><option>Avísame cuando salga para Mac</option><option>Otra consulta</option></select></label>
+      <label>Mensaje<textarea name="mensaje" required maxlength="3000" placeholder="Cuéntanos con detalle qué pasa…"></textarea></label>
+      <button class="btn btn-primario" type="submit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l16-8-6 16-3-6-7-2z"/></svg><span>Preparar el correo</span></button>
+      <p class="estado" id="estado" role="status" hidden></p>
+      <p class="legal">Al pulsar se abre tu aplicación de correo con el mensaje listo para enviar. Esta página no guarda nada de lo que escribes.</p>
+    </form>
+  </div>
+</section>
+</main>
+
+<aside class="anuncio" id="anuncio" hidden aria-label="Publicidad"><p style="margin:0 0 8px;font-size:12px;color:var(--niebla)">Publicidad</p><div class="hueco">Espacio reservado para un anuncio</div></aside>
+<footer>
+  <div class="wrap">
+    <a class="marca" href="#arriba"><img src="assets/logo-192.png" alt="" width="32" height="32">Drox</a>
+    <nav aria-label="Pie"><a href="#descargas">Descargar</a><a href="#ayuda">Ayuda</a><a href="#contacto">Contacto</a><a href="licencias.html">Licencias</a></nav>
+    <p class="apoyo" id="apoyo" hidden>Drox es gratis. Si te sirve, <a href="#" target="_blank" rel="noopener">puedes apoyar su desarrollo</a>.</p>
+    <p style="margin:0;width:100%">© 2026 Drox · El lugar donde quieres leer.</p>
+  </div>
+</footer>
+
+<script src="config.js"></script>
+<script>
+/* ===== Configuración: lo único que hay que tocar al publicar una versión ===== */
+const DROX = {
+  win: {
+    version: "0.5.0",
+    archivo: "Drox-Setup-0.5.0.exe",
+    tamano: "243 MB",
+    sha256: "ff14e8f7fe6935c625fd9283804b92d45a8c88f86e1a579b49e732cf0ad7e593",
+    url: "https://github.com/SamuelRondon/drox/releases/download/v0.5.0/Drox-Setup-0.5.0.exe",
+    publicado: true,           // true = instalador ya subido a esa dirección
+  },
+  apk: {
+    publicado: true,           // true = APK ya subido a esa dirección
+    url: "https://github.com/SamuelRondon/drox/releases/download/v0.5.0/Drox.apk",
+  },
+  web: { url: "https://samuelrondon.github.io/drox/" },
+  anuncios: false,             // true cuando haya anuncios: muestra el espacio reservado (pon el código del anunciante en #anuncio)
+  apoyo: "",                   // enlace para donar (Ko-fi, etc.); si está vacío no se muestra
+  contacto: String(window.DROX_CONTACTO || "").trim(),   // correo de soporte: se define en config.js
+};
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+DROX.win.sha256corto = DROX.win.sha256.slice(0, 16) + "…";
+for (const el of $$("[data-f]")) { const [a, b] = el.dataset.f.split("."); el.textContent = DROX[a][b]; }
+for (const el of $$("[data-href]")) { const [a, b] = el.dataset.href.split("."); el.href = DROX[a][b]; }
+$("#ctaWeb").href = DROX.web.url;
+
+/* ----- botón de Windows: solo enlaza si el instalador ya está publicado ----- */
+const btnWin = $("#btnWin");
+if (DROX.win.publicado) { btnWin.href = DROX.win.url; btnWin.setAttribute("download", ""); }
+else {
+  btnWin.setAttribute("aria-disabled", "true"); btnWin.removeAttribute("href");
+  btnWin.querySelector("span").textContent = "Disponible muy pronto";
+  $("#avisoWin span").textContent = "Estamos subiendo el instalador. Mientras tanto puedes usar Drox en el navegador.";
+}
+if (DROX.apk.publicado) { $("#btnApk").href = DROX.apk.url; } else { $("#btnApk").hidden = true; }
+if (DROX.anuncios) $("#anuncio").hidden = false;
+if (DROX.apoyo) { const a = $("#apoyo"); a.hidden = false; $("a", a).href = DROX.apoyo; }
+$("#copiarSha").onclick = async () => {
+  try { await navigator.clipboard.writeText(DROX.win.sha256); $("#copiarSha").textContent = "Copiada"; } catch { $("#copiarSha").textContent = "No se pudo"; }
+  setTimeout(() => { $("#copiarSha").textContent = "Copiar"; }, 2000);
+};
+
+/* ----- pestañas accesibles ----- */
+const tabs = $$('[role="tab"]');
+function abrir(tab, foco) {
+  for (const t of tabs) {
+    const on = t === tab; t.setAttribute("aria-selected", String(on)); t.tabIndex = on ? 0 : -1;
+    $("#" + t.getAttribute("aria-controls")).hidden = !on;
+  }
+  if (foco) tab.focus();
+}
+tabs.forEach((t, i) => {
+  t.addEventListener("click", () => abrir(t));
+  t.addEventListener("keydown", (e) => {
+    const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    if (d) { e.preventDefault(); abrir(tabs[(i + d + tabs.length) % tabs.length], true); }
+  });
+});
+
+/* ----- recomendar según el sistema del visitante ----- */
+const ua = navigator.userAgent;
+const so = /Android/i.test(ua) ? "android" : /iPhone|iPad|iPod/i.test(ua) ? "ios" : /Windows/i.test(ua) ? "windows" : /Mac/i.test(ua) ? "mac" : "otro";
+const cta = $("#ctaPrincipal"), nota = $("#notaPrincipal");
+if (so === "windows") {
+  abrir($("#t-windows"));
+  if (DROX.win.publicado) { cta.href = DROX.win.url; cta.setAttribute("download", ""); cta.querySelector("span").textContent = "Descargar para Windows"; nota.textContent = `Versión ${DROX.win.version} · Windows 10 y 11 · ${DROX.win.tamano}`; }
+  else { cta.href = "#descargas"; cta.querySelector("span").textContent = "Ver descarga para Windows"; nota.textContent = "El instalador para Windows estará disponible muy pronto."; }
+} else if (so === "android" || so === "ios") {
+  abrir($(so === "android" ? "#t-android" : "#t-mac"));
+  cta.href = DROX.web.url; cta.target = "_blank"; cta.rel = "noopener"; cta.querySelector("span").textContent = "Abrir Drox en el celular";
+  nota.textContent = so === "android" ? "Después: menú ⋮ → Instalar app." : "Después: Compartir → Añadir a pantalla de inicio.";
+  if (so === "android" && DROX.apk.publicado) { cta.href = DROX.apk.url; cta.removeAttribute("target"); cta.querySelector("span").textContent = "Descargar para Android"; nota.textContent = "APK de 1,3 MB · Android 8 o más nuevo"; $("#ctaWeb").hidden = false; }
+  $("#ctaWeb").hidden = true;
+} else if (so === "mac") {
+  abrir($("#t-mac"));
+  cta.href = DROX.web.url; cta.target = "_blank"; cta.rel = "noopener"; cta.querySelector("span").textContent = "Leer en el navegador";
+  nota.textContent = "En Safari: Archivo → Añadir al Dock."; $("#ctaWeb").hidden = true;
+}
+
+/* ----- enlaces «Avísame» rellenan el formulario ----- */
+for (const a of $$("[data-tema]")) a.addEventListener("click", () => { $("#tema").value = a.dataset.tema; setTimeout(() => $("#formContacto textarea").focus(), 400); });
+
+/* ----- contacto: prepara un correo (la página no envía ni guarda nada) ----- */
+function armarCorreo(f, msg) {
+  const asunto = `[Drox] ${f.get("tema")}`;
+  const cuerpo = `${msg}\n\n—\nNombre: ${f.get("nombre") || "(sin nombre)"}\nSistema: ${f.get("sistema")}\nVersión de Drox: \nNavegador: ${navigator.userAgent}`;
+  return `mailto:${DROX.contacto}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
+}
+window.DroxWeb = { armarCorreo, contactoListo: () => !!DROX.contacto };
+$("#formContacto").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const f = new FormData(e.target), estado = $("#estado");
+  const msg = String(f.get("mensaje") || "").trim();
+  estado.hidden = false;
+  if (msg.length < 5) { estado.textContent = "Escribe tu mensaje antes de continuar."; $("#formContacto textarea").focus(); return; }
+  if (!/^[^@\s"'<>]+@[^@\s"'<>]+\.[a-z]{2,}$/i.test(DROX.contacto)) { estado.textContent = "El correo de soporte todavía no está configurado. Vuelve pronto."; return; }
+  location.href = armarCorreo(f, msg);
+  estado.textContent = "Se abrió tu aplicación de correo con el mensaje listo. Solo falta pulsar Enviar.";
+});
+
+/* ----- cabecera y menú en celular ----- */
+const cabecera = $(".top"); addEventListener("scroll", () => cabecera.classList.toggle("scrolled", scrollY > 8), { passive: true });
+const hamb = $("#hamb"), menu = $("#menu");
+hamb.onclick = () => { const o = menu.classList.toggle("abierto"); hamb.setAttribute("aria-expanded", String(o)); };
+for (const a of $$("#menu a")) a.onclick = () => { menu.classList.remove("abierto"); hamb.setAttribute("aria-expanded", "false"); };
+</script>
+</body>
+</html>
